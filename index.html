@@ -338,7 +338,7 @@ body.dark-mode .rev-ans-line.bad-txt{color:#f87171}
       </div>
       <h2 class="big-h">🔑 اكتب الكود</h2>
       <div id="code-err" class="err hide"></div>
-      <input type="text" id="stu-code" class="inp" inputmode="numeric" maxlength="8" placeholder="1001" autocomplete="off">
+      <input type="text" id="stu-code" class="inp" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="off">
       <button type="button" id="btn-login" class="btn-big">دخول 🚀</button>
     </section>
 
@@ -460,7 +460,7 @@ body.dark-mode .rev-ans-line.bad-txt{color:#f87171}
       <div id="closed-banner" class="closed-banner hide">⚠️ تم إغلاق الامتحان فوراً بسبب تكرار محاولة الخروج وحفظ إجاباتك.</div>
 
       <div class="report-header-card">
-        <h2 id="hero-stu-title">📋 تقرير المستوى / كود 1001</h2>
+        <h2 id="hero-stu-title">📋 تقرير المستوى</h2>
         <p id="res-meta"></p>
       </div>
 
@@ -620,9 +620,13 @@ body.dark-mode .rev-ans-line.bad-txt{color:#f87171}
         </div>
       </div>
 
-      <!-- بطاقة 4: إحصائيات سريعة والرقم السري -->
+      <!-- بطاقة 4: أكواد الطلاب وإحصائيات سريعة -->
       <div class="tp-group-card">
-        <div class="tp-sec-title"><span>📊 إحصائيات سريعة وإدارة الحساب</span></div>
+        <div class="tp-sec-title"><span>🎫 أكواد الطلاب وإحصائيات سريعة</span></div>
+        <div class="tp-ctrl-row">
+          <span>🔢 الأكواد المفعّلة (800 كود):<br><small style="color:#fcd34d;font-weight:800">من 100001 إلى 100800</small></span>
+          <button type="button" id="btn-copy-all-codes" class="tp-test-btn">📋 نسخ الـ 800 كود</button>
+        </div>
         <div class="tp-stats-grid">
           <div class="tp-stat-box">
             <div class="tp-stat-num" id="stat-solved-cnt">0</div>
@@ -828,16 +832,26 @@ function saveDisabledBank(){
   try{localStorage.setItem("elec_exams_disabled_bank_v1", JSON.stringify(disabledBankKeys));}catch(e){}
 }
 
+const MIN_STU_CODE = 100001;
+const MAX_STU_CODE = 100800;
+
+function isValidStudentCode(raw){
+  const clean = normDigits(raw);
+  if(!/^\d{6}$/.test(clean)) return false;
+  const num = Number(clean);
+  return num >= MIN_STU_CODE && num <= MAX_STU_CODE;
+}
+
 const BASE_GRADES=[
-  {id:1,stage:"prim",ico:"🎒",short:"4 ابتدائي",name:"الرابع الابتدائي",code:"1001",color:"#2563eb",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:2,stage:"prim",ico:"🎒",short:"5 ابتدائي",name:"الخامس الابتدائي",code:"1002",color:"#0d9488",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:3,stage:"prim",ico:"🎒",short:"6 ابتدائي",name:"السادس الابتدائي",code:"1003",color:"#16a34a",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:4,stage:"prep",ico:"📘",short:"1 إعدادي",name:"الأول الإعدادي",code:"1004",color:"#d97706",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:5,stage:"prep",ico:"📘",short:"2 إعدادي",name:"الثاني الإعدادي",code:"1005",color:"#e11d48",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:6,stage:"prep",ico:"📘",short:"3 إعدادي",name:"الثالث الإعدادي",code:"1006",color:"#7c3aed",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
-  {id:7,stage:"sec",ico:"🎓",short:"1 ثانوي",name:"الأول الثانوي",code:"1007",color:"#0891b2",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","تاريخ"]},
-  {id:8,stage:"sec",ico:"🎓",short:"2 ثانوي",name:"الثاني الثانوي",code:"1008",color:"#db2777",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","جغرافيا"]},
-  {id:9,stage:"sec",ico:"🎓",short:"3 ثانوي",name:"الثالث الثانوي",code:"1009",color:"#3730a3",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","تاريخ"]}
+  {id:1,stage:"prim",ico:"🎒",short:"4 ابتدائي",name:"الرابع الابتدائي",color:"#2563eb",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:2,stage:"prim",ico:"🎒",short:"5 ابتدائي",name:"الخامس الابتدائي",color:"#0d9488",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:3,stage:"prim",ico:"🎒",short:"6 ابتدائي",name:"السادس الابتدائي",color:"#16a34a",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:4,stage:"prep",ico:"📘",short:"1 إعدادي",name:"الأول الإعدادي",color:"#d97706",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:5,stage:"prep",ico:"📘",short:"2 إعدادي",name:"الثاني الإعدادي",color:"#e11d48",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:6,stage:"prep",ico:"📘",short:"3 إعدادي",name:"الثالث الإعدادي",color:"#7c3aed",subs:["عربي","إنجليزي","رياضيات","علوم","دراسات"]},
+  {id:7,stage:"sec",ico:"🎓",short:"1 ثانوي",name:"الأول الثانوي",color:"#0891b2",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","تاريخ"]},
+  {id:8,stage:"sec",ico:"🎓",short:"2 ثانوي",name:"الثاني الثانوي",color:"#db2777",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","جغرافيا"]},
+  {id:9,stage:"sec",ico:"🎓",short:"3 ثانوي",name:"الثالث الثانوي",color:"#3730a3",subs:["عربي","إنجليزي","رياضيات","فيزياء","كيمياء","أحياء","تاريخ"]}
 ];
 
 function renderGradesButtons(){
@@ -861,7 +875,7 @@ function renderGradesButtons(){
       pill.style.background=g.color;
       const inp=document.getElementById("stu-code");
       inp.value="";
-      inp.placeholder=g.code;
+      inp.placeholder="••••••";
       document.getElementById("code-err").classList.add("hide");
       goStep("step-code");
       setTimeout(()=>inp.focus(),150);
@@ -1444,7 +1458,7 @@ function getModelInfo(num){
   return {cat:"extra",tag:"نموذج إضافي ⭐",cls:"t-extra"};
 }
 
-let selGrade=null, curCode="1001", selSub="", selModel=1, activeFilter="all", curQuestions=[];
+let selGrade=null, curCode="", selSub="", selModel=1, activeFilter="all", curQuestions=[];
 let userAns=[], timerInt=null, timeLeft=1800, questionTimerInt=null, activeQIdx=0, qTimeLeft=60, qCards=[], qExpired=[];
 let isExamActive=false, exitCount=0, lastExitTs=0, baseInnerW=window.innerWidth;
 let solvedMap={};
@@ -1641,21 +1655,18 @@ function handleCodeLogin(){
   const err=document.getElementById("code-err");
   err.classList.add("hide");
 
-  const matched=BASE_GRADES.find(x=>x.code===c);
-  if(!matched){
+  if(!isValidStudentCode(c)){
     err.textContent="⚠️ الكود غير صحيح";
     err.classList.remove("hide");
     return;
   }
-  if(selGrade && matched.id !== selGrade.id){
-    err.textContent=`⚠️ هذا الكود خاص بـ (${matched.name})`;
-    err.classList.remove("hide");
+  if(!selGrade){
+    goStep("step-grades");
     return;
   }
 
   playSoftTap();
-  selGrade=matched;
-  curCode=matched.code;
+  curCode=c;
 
   const gBadge=document.getElementById("grade-badge");
   gBadge.textContent=`${selGrade.ico} ${selGrade.name}`;
@@ -1720,7 +1731,7 @@ function renderModelsGrid(){
     const info=getModelInfo(i);
     if(activeFilter!=="all" && info.cat!==activeFilter) continue;
 
-    const key=`${selGrade.id}_${selSub}_${i}`;
+    const key=`${curCode}_${selGrade.id}_${selSub}_${i}`;
     const doneData=solvedMap[key];
     const labelNum = i<=20 ? `نموذج ${i}` : (i<=50 ? `امتحان ${i-20}` : `إضافي ${i-50}`);
 
@@ -2089,7 +2100,7 @@ function submitExam(forcedByExit=false, timeExpired=false){
   const pct=Math.round((score/qs.length)*100);
   const labelNum = selModel<=20 ? `نموذج ${selModel}` : (selModel<=50 ? `امتحان ${selModel-20}` : `إضافي ${selModel-50}`);
 
-  saveSolved(`${selGrade.id}_${selSub}_${selModel}`, {done:true});
+  saveSolved(`${curCode}_${selGrade.id}_${selSub}_${selModel}`, {done:true});
 
   document.getElementById("hero-stu-title").textContent = `📋 تقرير المستوى / كود ${curCode}`;
   document.getElementById("res-meta").textContent = `${selSub} (${labelNum}) • ${selGrade.name}`;
@@ -2461,6 +2472,16 @@ document.getElementById("ctrl-anti-copy").onclick = () => {
   teacherCfg.antiCopy = !teacherCfg.antiCopy;
   saveTeacherCfg(teacherCfg.antiCopy ? "🛡️ تم تفعيل منع التصوير والنسخ" : "تم إيقاف منع النسخ");
   renderTeacherExamSettings();
+};
+document.getElementById("btn-copy-all-codes").onclick = () => {
+  const codes = [];
+  for(let k = MIN_STU_CODE; k <= MAX_STU_CODE; k++) codes.push(String(k));
+  const txt = codes.join("\n");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=> showSettingsToast("📋 تم نسخ جميع الأكواد (100001 إلى 100800)"));
+  }else{
+    showSettingsToast("🎫 الأكواد: من 100001 إلى 100800");
+  }
 };
 document.getElementById("btn-reset-solved").onclick = () => {
   solvedMap = {};
